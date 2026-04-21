@@ -1,0 +1,497 @@
+https://youtu.be/w5wUh5LnCYs
+
+Aqui adjunto los comando utulizados:
+ROUTER 1
+en
+conf t
+hostname R1
+interface gig0/1
+ip address 192.168.100.1 255.255.255.252
+no shutdown
+interface gig0/0
+no ip address
+no shutdown
+
+interface gig0/0.300
+encapsulation dot1q 300
+ip address 192.168.30.2 255.255.255.0
+ip helper-address 192.168.100.10
+standby 1 ip 192.168.30.1
+standby 1 priority 90
+standby 1 preempt
+
+
+interface Gig0/0.500
+encapsulation dot1q 500
+ip address 192.168.50.2 255.255.255.0
+ip helper-address 192.168.100.10
+standby 2 ip 192.168.50.1
+standby 2 priority 90
+standby 2 preempt
+
+interface gig0/0.999
+encapsulation dot1q 999 native
+ip address 192.168.99.2 255.255.255.0
+ip helper-address 192.168.100.10
+standby 3 ip 192.168.99.1
+standby 3 priority 90
+standby 3 preempt
+ip route 0.0.0.0 0.0.0.0 192.168.100.2
+ip domain-name campus.local
+crypto key generate rsa general-keys
+  yes 
+1024
+
+-------------------------------------------
+username 20240319 privilege 1 secret cisco123
+username opelegrino privilege 15 secret cisco123
+line vty 0 4
+ transport input ssh
+ login local
+ exit
+ip ssh version 2
+service password-encryption
+enable secret cisco123
+line console 0
+password cisco123
+login
+line vty 0 4
+password cisco123
+login
+end
+wr
+-----------------------------------------
+
+R4
+en
+conf t
+hostname R4
+interface serial0/0/0
+ip address 192.168.100.9 255.255.255.252
+no shutdown
+interface Gig0/1
+no ip address
+no shutdown
+
+interface Gig0/1.300
+encapsulation dot1Q 300
+ip address 192.168.30.3 255.255.255.0
+ip helper-address 192.168.100.10
+standby 1 ip 192.168.30.1
+standby 1 priority 110
+standby 1 preempt
+no shutdown 
+
+interface Gig0/1.500
+encapsulation dot1q 500
+ip address 192.168.50.3 255.255.255.0
+ip helper-address 192.168.100.10
+standby 2 ip 192.168.50.1
+standby 2 priority 110
+standby 2 preempt
+no shutdown
+
+interface gig0/1.999
+encapsulation dot1q 999 native
+ip address 192.168.99.3 255.255.255.0
+ip helper-address 192.168.100.10
+standby 3 ip 192.168.99.1
+standby 3 priority 110
+standby 3 preempt
+no shutdown
+
+ip route 0.0.0.0 0.0.0.0 192.168.100.10
+ip domain-name campus.local
+crypto key generate rsa general-keys     
+yes 
+1024
+ip route 192.168.100.8 255.255.255.252 192.168.100.2
+end
+write memory
+
+---------------------------------------------------
+username 20240319 privilege 1 secret cisco123
+username opelegrino privilege 15 secret cisco123
+line vty 0 4
+ transport input ssh
+ login local
+ exit
+ip ssh version 2
+service password-encryption
+enable secret cisco123
+line console 0
+password cisco123
+login
+line vty 0 4
+password cisco123
+login
+end
+wr
+----------------------------------------------
+R2
+
+en
+conf t
+hostname R2
+interface gig0/1
+ip address 192.168.100.2 255.255.255.252
+no shutdown
+interface serial0/0/0
+ip address 192.168.100.10 255.255.255.252
+clock rate 64000
+no shutdown
+interface serial0/0/1
+ip address 192.168.100.6 255.255.255.252
+clock rate 64000
+no shutdown
+no ip dhcp excluded-address 192.168.32.1
+no ip dhcp excluded-address 192.168.32.2
+no ip dhcp excluded-address 192.168.32.3
+no ip dhcp excluded-address 192.168.32.4
+no ip dhcp excluded-address 192.168.32.5
+no ip dhcp excluded-address 192.168.32.6 192.168.32.14
+ip dhcp excluded-address 192.168.30.1 192.168.30.10
+ip dhcp excluded-address 192.168.50.1 192.168.50.10
+ip dhcp excluded-address 192.168.99.1 192.168.99.10
+ip dhcp pool vlan300
+network 192.168.30.0 255.255.255.0
+default-router 192.168.30.1
+dns-server 192.168.32.5
+ip dhcp pool vlan500
+network 192.168.50.0 255.255.255.0
+default-router 192.168.50.1
+dns-server 192.168.32.5
+ip dhcp pool vlan999
+network 192.168.99.0 255.255.255.0
+default-router 192.168.99.1
+dns-server 192.168.32.5
+ip route 192.168.30.0 255.255.255.0 192.168.100.1
+ip route 192.168.30.0 255.255.255.0 192.168.100.9
+ip route 192.168.50.0 255.255.255.0 192.168.100.1
+ip route 192.168.50.0 255.255.255.0 192.168.100.9
+ip route 192.168.99.0 255.255.255.0 192.168.100.1
+ip route 192.168.99.0 255.255.255.0 192.168.100.9
+ip route 192.168.32.0 255.255.255.0 192.168.100.5
+ip domain-name campus.local
+
+crypto key generate rsa general-keys
+   yes 
+1024
+
+----------------------------------------------------
+username 20240319 privilege 1 secret cisco123
+username opelegrino privilege 15 secret cisco123
+line vty 0 4
+ transport input ssh
+ login local
+ exit
+ip ssh version 2
+service password-encryption
+enable secret cisco123
+line console 0
+password cisco123
+login
+line vty 0 4
+password cisco123
+login
+end
+wr
+----------------------------------------
+
+
+R3
+en
+conf t
+hostname R3
+interface serial0/0/0
+ip address 192.168.100.5 255.255.255.252
+no shutdown
+interface Gig0/0
+ip address 192.168.32.1 255.255.255.0
+ip helper-address 192.168.32.5
+no shutdown
+
+ip route 0.0.0.0 0.0.0.0 192.168.100.6
+ip domain-name campus.local
+crypto key generate rsa general-keys
+yes 
+1024
+-------------------------------------------------
+username 20240319 privilege 1 secret cisco123
+username opelegrino privilege 15 secret cisco123
+line vty 0 4
+ transport input ssh
+ login local
+ exit
+ip ssh version 2
+service password-encryption
+enable secret Cisco123
+line console 0
+password cisco123
+login
+end
+wr
+
+-----------------------------------------------
+
+SW1
+
+en
+conf t
+hostname SW1
+vlan 300
+ name Estudiantes
+ exit
+vlan 500
+ name Academicos
+ exit
+vlan 999
+ name Administrativa-Nativa
+exit
+ interface range FastEthernet0/23-24
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 300,500,999
+channel-group 1 mode active
+no shutdown
+interface Port-channel1
+switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 300,500,999
+ spanning-tree portfast trunk
+spanning-tree bpduguard enable
+no shutdown
+interface range FastEthernet0/9
+ switchport mode access
+ switchport access vlan 500
+ spanning-tree portfast
+spanning-tree bpduguard enable
+ no shutdown
+interface range FastEthernet0/2
+ switchport mode access
+ switchport access vlan 300
+ spanning-tree portfast
+spanning-tree bpduguard enable
+ no shutdown
+interface range FastEthernet0/6
+ switchport mode trunk
+ switchport access vlan 999
+ spanning-tree portfast
+spanning-tree bpduguard enable
+ no shutdown
+interface Gig0/2
+switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 300,500,999
+ no shutdown
+ip domain-name campus.local
+
+crypto key generate rsa general-keys
+  yes
+ 1024
+
+----------------------------------------------
+username 20240319 privilege 1 secret cisco123
+username opelegrino privilege 15 secret cisco123
+line vty 0 4
+ transport input ssh
+ login local
+ exit
+ip ssh version 2
+service password-encryption
+enable secret cisco123
+line console 0
+password cisco123
+login
+end
+wr
+
+-------------------------------------------
+
+en
+conf t
+hostname SW2
+vlan 300
+ name Estudiantes
+ exit
+vlan 500
+ name Academicos
+ exit
+vlan 999
+ name Nativa-Administrativa
+exit
+ interface range FastEthernet0/23-24
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 300,500,999
+channel-group 1 mode active
+no shutdown
+interface Port-channel1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 300,500,999
+ spanning-tree portfast trunk
+spanning-tree bpduguard enable
+no shutdown
+interface range FastEthernet0/5
+ switchport mode access
+ switchport access vlan 300
+ spanning-tree portfast
+spanning-tree bpduguard enable
+ no shutdown
+
+interface range FastEthernet0/9
+ switchport mode access
+ switchport access vlan 500
+ spanning-tree portfast
+spanning-tree bpduguard enable
+ no shutdown
+interface range FastEthernet0/6
+ switchport mode access
+ switchport access vlan 999
+ spanning-tree portfast
+spanning-tree bpduguard enable
+ no shutdown
+interface Gig0/2
+switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 300,500,999
+ no shutdown
+interface vlan 999
+ ip address 192.168.99.11 255.255.255.0
+ no shutdown
+ip default-gateway 192.168.99.1
+no shutdown
+ip domain-name campus.local
+crypto key generate rsa general-keys
+
+yes
+ 1024
+
+------------------------------------------
+username 20240319 privilege 1 secret cisco123
+username opelegrino privilege 15 secret cisco123
+line vty 0 4
+ transport input ssh
+ login local
+ exit
+ip ssh version 2
+service password-encryption
+enable secret cisco123
+line console 0
+password cisco123
+login
+end
+wr
+----------------------------------------
+
+SW3
+
+en
+conf t
+hostname SW3
+vlan 300
+ name Estudiantes
+ exit
+vlan 500
+ name Academicos
+ exit
+vlan 999
+ name Nativa-Administrativa
+exit
+interface vlan 999
+ip address 192.168.32.2 255.255.255.0
+no shutdown
+ip default-gateway 192.168.32.1
+interface Gig0/1
+switchport mode access
+switchport access vlan 999
+spanning-tree portfast
+no shutdown
+interface Fa0/3
+switchport mode access
+switchport access vlan 999
+spanning-tree portfast
+no shutdown
+interface Gig0/2
+switchport mode access
+switchport access vlan 999
+spanning-tree portfast
+no shutdown
+interface Fa0/4
+switchport mode access
+switchport access vlan 999
+spanning-tree portfast
+no shutdown
+interface Fa0/1
+switchport mode access
+switchport access vlan 999
+spanning-tree portfast
+no shutdown
+interface Fa0/2
+switchport mode access
+switchport access vlan 999
+spanning-tree portfast
+no shutdown
+ip domain-name campus.local
+crypto key generate rsa general-keys
+
+yes 
+1024
+
+---------------------------------------
+
+username 20240319 privilege 1 secret cisco123
+username opelegrino privilege 15 secret cisco123
+line vty 0 4
+ transport input ssh
+ login local
+ exit
+ip ssh version 2
+service password-encryption
+enable secret Cisco123
+line console 0
+password cisco123
+login
+end
+wr
+------------------------------------------------
+
+DNS WEB-DHCP 192.168.32.5 GATEWAY 192.168.32.1 DNS 192.168.32.5
+
+Services : DHCP:192.168.32.1 GATEWAY    DNS 192.168.32.5   253
+STARF DNS 192.168.32.3  WLC DNS 192.168.32.4  y  SAVE
+
+DNS:ON
+AAA: ON CLIENT NAME:wic  secret cisco123 Client IP: 192.168.32.4 Raduis spor 1812  =add   username valerie  pass=cisco123
+
+Duarte,SANCHEZ Y MELLA MISMA PASS
+
+AP-BIBLIOTECA conectar y ACTIVAR DHCP EN CONFIG
+AP-LOBBY ACTIVAR DHCP EN CONFIG
+
+ACTIVAR DHCP EN PCS
+WLC=192.168.32.4     255.255.255.0  192.168.32.1  192.168.32.5
+ ANADIR PC ACTIVAR DHCP ENTRAR A WEB BROWSER  http://192.168.32.4   usaurio:admin  Cisco123
+wic , 192.168.32.4    255.255.255.0   gateway=192.168.32.1   next>    network name= valerie  paswword=cisco123 next>
+despuÃ©s la eliminamos
+
+
+Mella-admin =web browser =wic    https://wic   admin  cisco123
+
+SECURITY >NEW> 192.168.32.5  >CISCO123
+WLANS > Duarte >Duarte > enabled > security WPA+WPA 2  WPA POLICY (X)  > 502 (x)   >AAA> SERVER  1  >ADVANCED :FIEX CONNECT LOCAL Y LOCLA AUTH (X)
+
+LO MSIMOS CON MELLA Y SANCHEZ
+
+ADD GROUP> ANDAIR GRUPO>  DUARTE-MELLA EN AMBAS Y ANDIMOS    OTRA CON DUARTE-SANCHEZ
+
+LE DAMOS A DUARTE-MELLA   >WLANS DUARTE-MELLA  aps=app lobby 
+>WLANS DUARTE-Sanchez  aps=app biblioteca
+
+APS = AP-LOBBY add
+
+
+
+Pc duarte w estatic =192.168.32.20    192.168.32.1  192.168.32.5
+config:wireless:SSID =Duarte pass cisco123  WPA2
